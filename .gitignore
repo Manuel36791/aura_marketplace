@@ -1,4 +1,5 @@
 # IDE / tooling
+.agent-logs/
 .dart_tool/
 .idea/
 .vscode/

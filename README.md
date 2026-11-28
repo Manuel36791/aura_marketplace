@@ -16,7 +16,7 @@ A multi-vendor e-commerce platform built as a 3-app Flutter monorepo — built p
 - [x] Melos monorepo + Courier & Partner apps + shared `core_ui` package
 - [x] Dependency injection (`get_it` + `injectable`) — shared `core_di` package
 - [x] Auth — Bloc, token refresh, secure storage
-- [ ] Product catalog & inventory — Riverpod
+- [x] Product catalog & inventory — Riverpod
 - [ ] Checkout — domain events / CQRS-lite
 - [ ] Offline-first product browsing (`drift`)
 - [ ] Live order tracking — streams + maps
@@ -162,15 +162,29 @@ melos run generate   # build_runner across every package that uses it
 
 ---
 
+## 🔄 State Management: Bloc vs Riverpod
+
+Both the **Store** (Bloc) and **Partner** (Riverpod) apps share the same Clean Architecture structure (`domain/` → `data/` → `presentation/`), `get_it` + `injectable` DI, and `Dio` interceptor fakes:
+
+| Aspect | Store App (Bloc) | Partner App (Riverpod) |
+|---|---|---|
+| **Pattern** | Explicit `AuthEvent` → `AuthBloc` → `AuthState` | `AsyncNotifier<List<Product>>` + `Notifier<T>` + derived `Provider`s |
+| **DI integration** | `BlocProvider` resolves `AuthBloc` via `getIt<AuthBloc>()` | Use-case `Provider`s wrap `getIt<UseCase>()`, cleanly overridable in `ProviderScope` |
+| **Derived state** | Emitted as discrete sealed states | Composed reactively via `filteredCatalogProvider` and `catalogSummaryProvider` |
+| **Testing** | `bloc_test` + `MockBloc` | `ProviderContainer` + `ProviderScope` overrides + `mocktail` |
+
+---
+
 ## 📜 Progress Log
 
 - **Step 1** — Multi-environment flavors (dev/stg/prod) for the Store app, via `flutter_flavorizr`
 - **Step 2** — Converted to a Melos monorepo; added Courier and Partner apps; extracted shared `core_ui` design system package (orange brand theme)
 - **Step 3** — Dependency injection with `get_it` + `injectable`; shared `core_di` micro package with environment-aware `AppConfig` and `Dio`
 - **Step 4** — Authentication in the Store app: Clean Architecture + Bloc, token management with `flutter_secure_storage`, Dio refresh-and-retry interceptor, session gate, and unit/widget tests
+- **Step 5** — Product catalog and inventory in the Partner app: Clean Architecture + Riverpod 3, fake Dio catalog interceptor, stock/availability management, and unit/widget tests
 
 ---
 
 ## 🔜 Next up
 
-Step 5 will add product catalog and inventory in the Partner app using Riverpod.
+Step 6 will implement checkout in the Store app using domain events / CQRS-lite.

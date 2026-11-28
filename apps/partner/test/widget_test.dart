@@ -1,18 +1,24 @@
-import 'package:core_ui/core_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:core_di/core_di.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:partner/app.dart';
+import 'package:partner/core/di/injection.dart';
 import 'package:partner/flavors.dart';
-import 'package:partner/pages/my_home_page.dart';
 
 void main() {
-  // F.appFlavor is `late final`, so it can only be assigned once per test file.
-  setUpAll(() => F.appFlavor = Flavor.dev);
+  setUpAll(() async {
+    F.appFlavor = Flavor.dev;
+    await configureDependencies(F.appFlavor.name);
+  });
 
-  testWidgets('home page shows the flavor title', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(theme: AuraTheme.light(), home: const MyHomePage()),
-    );
+  tearDownAll(() async => getIt.reset());
 
-    expect(find.text('Hello (DEV) Aura Partner'), findsOneWidget);
+  testWidgets('app boots and displays partner catalog with flavor title', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+
+    expect(find.text('(DEV) Aura Partner'), findsOneWidget);
+    expect(find.text('Widget A'), findsOneWidget);
   });
 }
